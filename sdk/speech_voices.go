@@ -16,6 +16,8 @@ const (
 )
 
 type SpeechRequest struct {
+	NullWatermarking    bool                    `json:"-"`
+	Watermarking        *bool                   `json:"watermarking,omitempty"`
 	Expressiveness      *float64                `json:"expressiveness,omitempty"`
 	ConversationHistory []any                   `json:"conversation_history,omitempty"`
 	PhonemeHints        map[string][]IPAPhoneme `json:"phoneme_hints,omitempty"`
@@ -106,6 +108,7 @@ func (c *MistralClient) Speech(req *SpeechRequest) (*SpeechResponse, error) {
 		"metadata":             req.Metadata,
 		"stream":               req.Stream,
 		"prompt_cache_key":     req.PromptCacheKey,
+		"watermarking":         req.Watermarking,
 		"voice_id":             req.VoiceID,
 		"ref_audio":            req.RefAudio,
 		"response_format":      req.ResponseFormat,
@@ -114,6 +117,9 @@ func (c *MistralClient) Speech(req *SpeechRequest) (*SpeechResponse, error) {
 	})
 	if req.PhonemeHints != nil {
 		body["phoneme_hints"] = req.PhonemeHints
+	}
+	if req.NullWatermarking {
+		body["watermarking"] = nil
 	}
 	response, err := c.requestMap(http.MethodPost, body, "v1/audio/speech")
 	if err != nil {
@@ -138,6 +144,7 @@ func (c *MistralClient) SpeechStream(req *SpeechRequest) (<-chan StreamEvent, er
 		"metadata":             req.Metadata,
 		"stream":               req.Stream,
 		"prompt_cache_key":     req.PromptCacheKey,
+		"watermarking":         req.Watermarking,
 		"voice_id":             req.VoiceID,
 		"ref_audio":            req.RefAudio,
 		"response_format":      req.ResponseFormat,
@@ -146,6 +153,9 @@ func (c *MistralClient) SpeechStream(req *SpeechRequest) (<-chan StreamEvent, er
 	})
 	if req.PhonemeHints != nil {
 		body["phoneme_hints"] = req.PhonemeHints
+	}
+	if req.NullWatermarking {
+		body["watermarking"] = nil
 	}
 	response, err := c.request(http.MethodPost, body, "v1/audio/speech", true, nil)
 	if err != nil {

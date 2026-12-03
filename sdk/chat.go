@@ -9,6 +9,8 @@ import (
 
 // ChatRequestParams represents the parameters for the Chat/ChatStream method of MistralClient.
 type ChatRequestParams struct {
+	NullWatermarking  bool     `json:"-"`
+	Watermarking      *bool    `json:"watermarking,omitempty"`
 	MinTokens         *int     `json:"min_tokens,omitempty"`
 	RepetitionPenalty *float64 `json:"repetition_penalty,omitempty"`
 	TopK              *int     `json:"top_k,omitempty"`
@@ -207,6 +209,11 @@ func (c *MistralClient) Chat(model string, messages []ChatMessage, params *ChatR
 	if params.PromptCacheKey != nil {
 		requestData["prompt_cache_key"] = *params.PromptCacheKey
 	}
+	if params.NullWatermarking {
+		requestData["watermarking"] = nil
+	} else if params.Watermarking != nil {
+		requestData["watermarking"] = *params.Watermarking
+	}
 	if params.ServiceTier != nil {
 		requestData["service_tier"] = *params.ServiceTier
 	}
@@ -328,6 +335,11 @@ func (c *MistralClient) ChatStream(model string, messages []ChatMessage, params 
 	}
 	if params.PromptCacheKey != nil {
 		requestData["prompt_cache_key"] = *params.PromptCacheKey
+	}
+	if params.NullWatermarking {
+		requestData["watermarking"] = nil
+	} else if params.Watermarking != nil {
+		requestData["watermarking"] = *params.Watermarking
 	}
 	if params.ServiceTier != nil {
 		requestData["service_tier"] = *params.ServiceTier

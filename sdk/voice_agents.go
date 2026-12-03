@@ -453,10 +453,15 @@ func requireSecureVoiceURL(raw, secure, insecure string) error {
 	return fmt.Errorf("voice credentials require %s except on loopback", secure)
 }
 func (c *MistralClient) FetchVoiceWorkerToken(ctx context.Context) (*VoiceWorkerToken, error) {
+	return c.FetchVoiceWorkerTokenForWorker(ctx, nil)
+}
+
+// FetchVoiceWorkerTokenForWorker registers a named worker when name is supplied.
+func (c *MistralClient) FetchVoiceWorkerTokenForWorker(ctx context.Context, name *string) (*VoiceWorkerToken, error) {
 	if err := requireSecureVoiceURL(c.endpoint, "https", "http"); err != nil {
 		return nil, err
 	}
-	result, err := requestTyped[VoiceWorkerToken](c.WithContext(ctx), "POST", map[string]any{}, "v1/audio/workers/registration-token")
+	result, err := requestTyped[VoiceWorkerToken](c.WithContext(ctx), "POST", optionalRequestMap(map[string]any{"worker_name": name}), "v1/audio/workers/registration-token")
 	if err != nil {
 		return nil, err
 	}

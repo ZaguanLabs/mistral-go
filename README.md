@@ -1,11 +1,11 @@
 # Mistral Go SDK
 
-**Version 3.9.0** — Python SDK 3.9.0 compatibility
+**Version 3.11.0** — Python SDK 3.11.0 compatibility
 
 [![Go Version](https://img.shields.io/badge/go-%3E%3D1.26-blue.svg)](https://golang.org/)
 [![Pure Go](https://img.shields.io/badge/pure-go-success.svg)](https://pkg.go.dev/std)
 
-A Go client for the Mistral AI API. Version 3.9.0 requires Go 1.26 or newer. REST calls use `net/http`. Realtime audio uses WebSockets, and connector sessions use the official MCP Go SDK.
+A Go client for the Mistral AI API. Version 3.11.0 requires Go 1.26 or newer. REST calls use `net/http`. Realtime audio uses WebSockets, and connector sessions use the official MCP Go SDK.
 
 ## Features
 
@@ -29,6 +29,13 @@ A Go client for the Mistral AI API. Version 3.9.0 requires Go 1.26 or newer. RES
 - **Connectors API**: Connector management, tool calls, authentication methods, and credentials
 - **Observability API**: Campaigns, datasets, records, judges, chat completion events, logs, spans, span evaluations, and traces
 - **RAG API**: Ingestion pipeline configuration and search index summaries, details, metrics, schema summaries, and schema files
+
+## Version 3.11.0
+
+- Enable watermarking for chat, speech and realtime speech. Detect watermarks in text or uploaded audio.
+- Compare evaluation runs, filter dataset records by split and select a named voice worker.
+
+[Release notes](docs/RELEASE_NOTES_v3.11.0.md)
 
 ## Version 3.9.0
 
@@ -726,7 +733,7 @@ import "github.com/ZaguanLabs/mistral-go/v3/sdk"
 
 info := sdk.GetVersionInfo()
 fmt.Printf("SDK: %s v%s\n", info.SDKName, info.Version)
-fmt.Printf("Feature Parity: %s\n", info.FeatureParity) // "Python SDK 3.9.0"
+fmt.Printf("Feature Parity: %s\n", info.FeatureParity) // "Python SDK 3.11.0"
 ```
 
 ## Contributing

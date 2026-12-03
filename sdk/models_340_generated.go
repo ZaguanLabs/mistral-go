@@ -501,6 +501,8 @@ type AudioLLMConfig struct {
 	Model *string `json:"model,omitempty"`
 }
 type AudioSessionCreateRequest struct {
+	NullWorkerName bool                            `json:"-"`
+	WorkerName     *string                         `json:"worker_name,omitempty"`
 	Llm            *AudioLLMConfig                 `json:"llm,omitempty"`
 	Tts            *AudioTTSConfig                 `json:"tts,omitempty"`
 	Stt            *AudioSTTConfig                 `json:"stt,omitempty"`
@@ -528,6 +530,9 @@ func (v AudioSessionCreateRequest) MarshalJSON() ([]byte, error) {
 			return nil, err
 		}
 		fields["tools"] = data
+	}
+	if v.NullWorkerName {
+		fields["worker_name"] = json.RawMessage("null")
 	}
 	return json.Marshal(fields)
 }
@@ -996,6 +1001,8 @@ func (v BlobResourceContents) MarshalJSON() ([]byte, error) {
 }
 
 type ChatCompletionRequest struct {
+	NullWatermarking  bool                             `json:"-"`
+	Watermarking      *bool                            `json:"watermarking,omitempty"`
 	Model             string                           `json:"model"`
 	Messages          []ChatCompletionRequestMessage   `json:"messages"`
 	Temperature       *float64                         `json:"temperature,omitempty"`
@@ -1063,10 +1070,15 @@ func (v ChatCompletionRequest) MarshalJSON() ([]byte, error) {
 		}
 		fields["guardrails"] = data
 	}
+	if v.NullWatermarking {
+		fields["watermarking"] = json.RawMessage("null")
+	}
 	return json.Marshal(fields)
 }
 
 type ChatCompletionStreamRequest struct {
+	NullWatermarking  bool                                   `json:"-"`
+	Watermarking      *bool                                  `json:"watermarking,omitempty"`
 	Model             string                                 `json:"model"`
 	Messages          []ChatCompletionStreamRequestMessage   `json:"messages"`
 	Temperature       *float64                               `json:"temperature,omitempty"`
@@ -1133,6 +1145,9 @@ func (v ChatCompletionStreamRequest) MarshalJSON() ([]byte, error) {
 			return nil, err
 		}
 		fields["guardrails"] = data
+	}
+	if v.NullWatermarking {
+		fields["watermarking"] = json.RawMessage("null")
 	}
 	return json.Marshal(fields)
 }

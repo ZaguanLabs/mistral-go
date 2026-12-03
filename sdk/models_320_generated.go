@@ -50,13 +50,16 @@ func (v AttributeHashSampling) MarshalJSON() ([]byte, error) {
 }
 
 type CategoricalStatistics struct {
-	Frequencies     map[string]int         `json:"frequencies"`
-	Mode            []string               `json:"mode"`
-	Count           int                    `json:"count"`
-	Type            *string                `json:"type,omitempty"`
-	Values          []ScalarStatisticValue `json:"values,omitempty"`
-	ExcludedCount   *int                   `json:"excluded_count,omitempty"`
-	ConfusionMatrix *ConfusionMatrix       `json:"confusion_matrix,omitempty"`
+	ScorerErrorCount *int                   `json:"scorer_error_count,omitempty"`
+	ExpectedCount    *int                   `json:"expected_count,omitempty"`
+	TaskErrorCount   *int                   `json:"task_error_count,omitempty"`
+	Frequencies      map[string]int         `json:"frequencies"`
+	Mode             []string               `json:"mode"`
+	Count            int                    `json:"count"`
+	Type             *string                `json:"type,omitempty"`
+	Values           []ScalarStatisticValue `json:"values,omitempty"`
+	ExcludedCount    *int                   `json:"excluded_count,omitempty"`
+	ConfusionMatrix  *ConfusionMatrix       `json:"confusion_matrix,omitempty"`
 }
 
 func (v CategoricalStatistics) MarshalJSON() ([]byte, error) {
@@ -431,6 +434,7 @@ type EvaluationRunScoreV2 struct {
 	Error     *string        `json:"error,omitempty"`
 }
 type EvaluationRunV2Response struct {
+	DatasetQuery      *DatasetQuery                      `json:"dataset_query,omitempty"`
 	ID                string                             `json:"id"`
 	CreatedAt         time.Time                          `json:"created_at"`
 	UpdatedAt         time.Time                          `json:"updated_at"`
@@ -511,6 +515,7 @@ func (v EvaluationRunV2Response) MarshalJSON() ([]byte, error) {
 }
 
 type EvaluationRunV2WithRefsResponse struct {
+	DatasetQuery      *DatasetQuery                      `json:"dataset_query,omitempty"`
 	ID                string                             `json:"id"`
 	CreatedAt         time.Time                          `json:"created_at"`
 	UpdatedAt         time.Time                          `json:"updated_at"`
@@ -732,22 +737,25 @@ type GoalResult struct {
 	Missing []MissingGoalItem `json:"missing,omitempty"`
 }
 type GoalResultItem struct {
-	Metric    string                   `json:"metric"`
-	Operator  string                   `json:"operator"`
-	Actual    float64                  `json:"actual"`
-	Passed    bool                     `json:"passed"`
-	Target    *float64                 `json:"target,omitempty"`
-	TargetMin *float64                 `json:"target_min,omitempty"`
-	TargetMax *float64                 `json:"target_max,omitempty"`
-	Direction *GoalResultItemDirection `json:"direction,omitempty"`
+	Coverage    *float64                 `json:"coverage,omitempty"`
+	MinCoverage *float64                 `json:"min_coverage,omitempty"`
+	Metric      string                   `json:"metric"`
+	Operator    string                   `json:"operator"`
+	Actual      float64                  `json:"actual"`
+	Passed      bool                     `json:"passed"`
+	Target      *float64                 `json:"target,omitempty"`
+	TargetMin   *float64                 `json:"target_min,omitempty"`
+	TargetMax   *float64                 `json:"target_max,omitempty"`
+	Direction   *GoalResultItemDirection `json:"direction,omitempty"`
 }
 type GoalSpec struct {
-	Operator *string  `json:"operator,omitempty"`
-	Value    any      `json:"value,omitempty"`
-	Min      *float64 `json:"min,omitempty"`
-	Max      *float64 `json:"max,omitempty"`
-	Values   []any    `json:"values,omitempty"`
-	Metric   *string  `json:"metric,omitempty"`
+	MinCoverage *float64 `json:"min_coverage,omitempty"`
+	Operator    *string  `json:"operator,omitempty"`
+	Value       any      `json:"value,omitempty"`
+	Min         *float64 `json:"min,omitempty"`
+	Max         *float64 `json:"max,omitempty"`
+	Values      []any    `json:"values,omitempty"`
+	Metric      *string  `json:"metric,omitempty"`
 }
 
 func (v GoalSpec) MarshalJSON() ([]byte, error) {
@@ -933,14 +941,18 @@ func (v ModerationDefinitionV1) MarshalJSON() ([]byte, error) {
 }
 
 type NumericStatistics struct {
-	Type        *string                `json:"type,omitempty"`
-	Values      []ScalarStatisticValue `json:"values,omitempty"`
-	SampleCount *int                   `json:"sample_count,omitempty"`
-	Avg         *float64               `json:"avg,omitempty"`
-	Min         *float64               `json:"min,omitempty"`
-	Max         *float64               `json:"max,omitempty"`
-	Std         *float64               `json:"std,omitempty"`
-	Count       *int                   `json:"count,omitempty"`
+	StdError         *float64               `json:"std_error,omitempty"`
+	ScorerErrorCount *int                   `json:"scorer_error_count,omitempty"`
+	ExpectedCount    *int                   `json:"expected_count,omitempty"`
+	TaskErrorCount   *int                   `json:"task_error_count,omitempty"`
+	Type             *string                `json:"type,omitempty"`
+	Values           []ScalarStatisticValue `json:"values,omitempty"`
+	SampleCount      *int                   `json:"sample_count,omitempty"`
+	Avg              *float64               `json:"avg,omitempty"`
+	Min              *float64               `json:"min,omitempty"`
+	Max              *float64               `json:"max,omitempty"`
+	Std              *float64               `json:"std,omitempty"`
+	Count            *int                   `json:"count,omitempty"`
 }
 
 func (v NumericStatistics) MarshalJSON() ([]byte, error) {
@@ -976,6 +988,7 @@ func (v NumericStatistics) MarshalJSON() ([]byte, error) {
 }
 
 type Optimization struct {
+	Config              map[string]any `json:"config,omitempty"`
 	ID                  string         `json:"id"`
 	CreatedAt           time.Time      `json:"created_at"`
 	UpdatedAt           time.Time      `json:"updated_at"`
@@ -1032,6 +1045,7 @@ func (v Optimization) MarshalJSON() ([]byte, error) {
 }
 
 type OptimizationDetail struct {
+	Config              map[string]any         `json:"config,omitempty"`
 	ID                  string                 `json:"id"`
 	CreatedAt           time.Time              `json:"created_at"`
 	UpdatedAt           time.Time              `json:"updated_at"`
@@ -1754,8 +1768,11 @@ func (v TagFilter) MarshalJSON() ([]byte, error) {
 }
 
 type UnsupportedStatistics struct {
-	Count int     `json:"count"`
-	Type  *string `json:"type,omitempty"`
+	ScorerErrorCount *int    `json:"scorer_error_count,omitempty"`
+	ExpectedCount    *int    `json:"expected_count,omitempty"`
+	TaskErrorCount   *int    `json:"task_error_count,omitempty"`
+	Count            int     `json:"count"`
+	Type             *string `json:"type,omitempty"`
 }
 
 func (v UnsupportedStatistics) MarshalJSON() ([]byte, error) {

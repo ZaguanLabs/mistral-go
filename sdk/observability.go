@@ -3,6 +3,7 @@ package sdk
 import (
 	"fmt"
 	"net/http"
+	"net/url"
 )
 
 type ListObservabilityParams struct {
@@ -146,8 +147,23 @@ func (c *MistralClient) UpdateDataset(datasetID string, req *UpdateDatasetReques
 }
 
 func (c *MistralClient) ListDatasetRecords(datasetID string, pageSize, page *int) (APIResponse, error) {
-	query := queryWithOptionalValues(map[string]any{"page_size": pageSize, "page": page})
-	return c.requestMap(http.MethodGet, nil, appendQuery(fmt.Sprintf("v1/observability/datasets/%s/records", datasetID), query))
+	return c.ListDatasetRecordsWithParams(datasetID, ListDatasetRecordsParams{PageSize: pageSize, Page: page})
+}
+
+type ListDatasetRecordsParams struct {
+	PageSize  *int
+	Page      *int
+	Split     *string
+	SplitPath *string
+}
+
+func (c *MistralClient) ListDatasetRecordsWithParams(datasetID string, params ListDatasetRecordsParams) (APIResponse, error) {
+	if params.Split != nil && params.SplitPath == nil {
+		defaultPath := "properties.split"
+		params.SplitPath = &defaultPath
+	}
+	query := queryWithOptionalValues(map[string]any{"page_size": params.PageSize, "page": params.Page, "split": params.Split, "split_path": params.SplitPath})
+	return c.requestMap(http.MethodGet, nil, appendQuery("v1/observability/datasets/"+url.PathEscape(datasetID)+"/records", query))
 }
 
 func (c *MistralClient) CreateDatasetRecord(datasetID string, req *DatasetRecordRequest) (APIResponse, error) {

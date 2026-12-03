@@ -171,6 +171,7 @@ func (v AudioSessionTurnUpdate) MarshalJSON() ([]byte, error) {
 }
 
 type AudioSessionUpdateRequest struct {
+	STT           *AudioSessionSTTUpdate          `json:"stt,omitempty"`
 	Instructions  *string                         `json:"instructions,omitempty"`
 	Tools         []AudioSessionUpdateRequestTool `json:"tools,omitempty"`
 	Turn          *AudioSessionTurnUpdate         `json:"turn,omitempty"`
@@ -196,7 +197,7 @@ func (v AudioSessionUpdateRequest) MarshalJSON() ([]byte, error) {
 	}
 	for _, key := range v.ExplicitNulls {
 		switch key {
-		case "instructions", "tools", "turn":
+		case "instructions", "tools", "turn", "stt":
 			fields[key] = json.RawMessage("null")
 		default:
 			return nil, fmt.Errorf("field %q does not accept explicit null", key)
@@ -1458,6 +1459,7 @@ func (v RealtimeSpeechInputTextFlush) MarshalJSON() ([]byte, error) {
 }
 
 type RealtimeSpeechSession struct {
+	Watermarking   *bool                       `json:"watermarking,omitempty"`
 	RequestID      string                      `json:"request_id"`
 	Model          string                      `json:"model"`
 	IsRefAudio     bool                        `json:"is_ref_audio"`
@@ -1517,6 +1519,7 @@ func (v RealtimeSpeechSessionUpdateMessage) MarshalJSON() ([]byte, error) {
 }
 
 type RealtimeSpeechSessionUpdatePayload struct {
+	Watermarking   *bool                        `json:"watermarking,omitempty"`
 	Voice          *string                      `json:"voice,omitempty"`
 	RefAudio       *string                      `json:"ref_audio,omitempty"`
 	StreamingMode  *RealtimeSpeechStreamingMode `json:"streaming_mode,omitempty"`
@@ -1545,7 +1548,7 @@ func (v RealtimeSpeechSessionUpdatePayload) MarshalJSON() ([]byte, error) {
 	}
 	for _, key := range v.ExplicitNulls {
 		switch key {
-		case "voice", "ref_audio", "streaming_mode", "response_format", "expressiveness", "phoneme_hints":
+		case "voice", "ref_audio", "streaming_mode", "response_format", "expressiveness", "phoneme_hints", "watermarking":
 			fields[key] = json.RawMessage("null")
 		default:
 			return nil, fmt.Errorf("field %q does not accept explicit null", key)

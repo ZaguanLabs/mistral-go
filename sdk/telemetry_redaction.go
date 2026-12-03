@@ -3,6 +3,9 @@ package sdk
 import (
 	"context"
 	"regexp"
+	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/sdk/resource"
@@ -74,7 +77,7 @@ func redactMistralAttribute(kv attribute.KeyValue) attribute.KeyValue {
 		for _, p := range mistralRedactionPatterns {
 			s = p.ReplaceAllString(s, "[REDACTED]")
 		}
-		return s
+		return redactCardNumbers(s)
 	}
 	switch kv.Value.Type() {
 	case attribute.STRING:
@@ -89,7 +92,7 @@ func redactMistralAttribute(kv attribute.KeyValue) attribute.KeyValue {
 	return kv
 }
 
-// These are the default content redaction patterns shipped in Python SDK 3.9.0.
+// Default content redaction patterns from the Python SDK.
 var mistralRedactionPatterns = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)bearer\s+[a-z0-9._\-]+`),
 	regexp.MustCompile(`\bgh[pousr]_[A-Za-z0-9_]{20,}\b`),
@@ -121,6 +124,61 @@ var mistralRedactionPatterns = []*regexp.Regexp{
 	regexp.MustCompile(`https://discord(?:app)?\.com/api/webhooks/[0-9]{17,}/[A-Za-z0-9\-_]{60,}`),
 	regexp.MustCompile(`https://hooks\.zapier\.com/hooks/catch/[A-Za-z0-9/]{16,}`),
 	regexp.MustCompile(`\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b`),
-	regexp.MustCompile(`\b(?:\d[ -]?){13,16}\b`),
 	regexp.MustCompile(`\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b`),
+}
+
+var cardNumberPattern = regexp.MustCompile(`(?:\p{Nd}[ -]?){12,15}\p{Nd}`)
+
+// Card-shaped substrings inside identifiers, such as UUIDs, are retained.
+func redactCardNumbers(s string) string {
+	var result strings.Builder
+	end := 0
+	for offset := 0; offset < len(s); {
+		match := cardNumberPattern.FindStringIndex(s[offset:])
+		if match == nil {
+			break
+		}
+		start, stop := offset+match[0], offset+match[1]
+		previous, _ := utf8.DecodeLastRuneInString(s[:start])
+		if cardNumberBoundary(previous) && cardNumberEnd(s, start, &stop) {
+			result.WriteString(s[end:start])
+			result.WriteString("[REDACTED]")
+			end, offset = stop, stop
+		} else {
+			_, size := utf8.DecodeRuneInString(s[start:])
+			offset = start + size
+		}
+	}
+	if end == 0 {
+		return s
+	}
+	result.WriteString(s[end:])
+	return result.String()
+}
+
+func cardNumberBoundary(r rune) bool {
+	return r != '_' && r != '-' && !unicode.IsLetter(r) && !unicode.IsNumber(r)
+}
+
+func cardNumberEnd(s string, start int, stop *int) bool {
+	digits := 0
+	for _, r := range s[start:*stop] {
+		if unicode.IsDigit(r) {
+			digits++
+		}
+	}
+	for digits >= 13 {
+		next, _ := utf8.DecodeRuneInString(s[*stop:])
+		if cardNumberBoundary(next) {
+			return true
+		}
+		_, size := utf8.DecodeLastRuneInString(s[start:*stop])
+		*stop -= size
+		digits--
+		separator, size := utf8.DecodeLastRuneInString(s[start:*stop])
+		if separator == ' ' || separator == '-' {
+			*stop -= size
+		}
+	}
+	return false
 }

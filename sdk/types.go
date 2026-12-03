@@ -163,11 +163,13 @@ const (
 	ReasoningEffortHigh   ReasoningEffort = "high"
 )
 
-// RequestedServiceTier selects standard-only or automatic priority capacity.
+// RequestedServiceTier selects priority capacity and its fallback policy.
 type RequestedServiceTier string
 
 const (
 	RequestedServiceTierAuto         RequestedServiceTier = "auto"
+	RequestedServiceTierPriority     RequestedServiceTier = "priority"
+	RequestedServiceTierFast         RequestedServiceTier = "fast"
 	RequestedServiceTierStandardOnly RequestedServiceTier = "standard_only"
 )
 

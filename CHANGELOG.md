@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.11.0 - 2026-12-03
+
+- Add text and media watermark detection and watermark controls for chat, speech and realtime speech.
+- Add evaluation run comparisons, dataset split filters, retrieval contains filters and updated statistics models.
+- Route audio sessions to custom workers and update their speech-to-text settings.
+- Support priority service tiers and redact card-shaped telemetry fields while preserving identifier groups.
+
 ## 3.9.0 - 2026-11-27
 
 - Port the Python SDK 3.9.0 service and model changes for triggers, webhooks, billing, subscriptions, scorers, bulk dataset records, workflow tags, deployment archives and audio sessions.

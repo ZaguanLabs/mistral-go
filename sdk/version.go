@@ -3,7 +3,7 @@ package sdk
 // Version information for the Mistral Go SDK
 const (
 	// Version is the current version of the SDK
-	Version = "3.9.0"
+	Version = "3.11.0"
 
 	// SDKName is the name of the SDK
 	SDKName = "mistral-go"

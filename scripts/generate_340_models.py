@@ -94,7 +94,7 @@ for name,c in classes.items():
   wire_names.append(wire)
   t=typ(n.annotation);fn=fieldname(n.target.id)
   optional=n.value is not None
-  if version != '3.4.0' and ('Request' in name or name.startswith('Create') or name in ('RealtimeSpeechSessionUpdatePayload','AudioSessionTurnUpdate')) and 'OptionalNullable[' in text:
+  if version != '3.4.0' and ('Request' in name or name.startswith('Create') or name in ('RealtimeSpeechSessionUpdatePayload','AudioSessionTurnUpdate','AudioSessionSTTUpdate')) and 'OptionalNullable[' in text:
    nullable.append(wire)
   if optional and t.startswith(('[]','map[')):collections.append((fn,wire))
   out.append(f'{fn} {t} `json:"{wire}{",omitempty" if optional else ""}"`')
@@ -125,6 +125,8 @@ for name,c in classes.items():
   for key in wire_names:code+='delete(fields,'+json.dumps(key)+');'
   code+=f'*v={name}(decoded);if len(fields)>0 {{v.AdditionalProperties=map[string]any{{}};for key,raw:=range fields {{var value any;if err:=json.Unmarshal(raw,&value);err!=nil{{return err}};v.AdditionalProperties[key]=value}}}};return nil}}'
   out.append(code)
+if not any("fmt." in declaration for declaration in out[3:]):
+    out[2] = out[2].replace('; "fmt"', '')
 output.write_text('\n'.join(out)+'\n')
 print('Generated',len(classes),'models and',len(aliases),'aliases')
 

@@ -23,6 +23,7 @@ type ModelPermission struct {
 
 // ModelCapabilities represents the capabilities of a model
 type ModelCapabilities struct {
+	Embedding                  bool `json:"embedding,omitempty"`
 	CompletionChat             bool `json:"completion_chat,omitempty"`
 	FunctionCalling            bool `json:"function_calling,omitempty"`
 	Reasoning                  bool `json:"reasoning,omitempty"`
