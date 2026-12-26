@@ -62,6 +62,7 @@ func (c *MistralClient) DetectWatermarkFile(file io.Reader, filename string) (*D
 	return &result, nil
 }
 
+// Deprecated: the Python SDK removed evaluation comparisons in 3.14.0.
 func (c *MistralClient) CompareEvaluationRuns(evaluationSlug string, request CompareEvaluationRunsRequest) (*EvaluationRunsComparison, error) {
 	path := "v1/observability/evaluations_v2/" + url.PathEscape(evaluationSlug) + "/runs/compare"
 	return requestTyped[EvaluationRunsComparison](c, http.MethodPost, request, path)

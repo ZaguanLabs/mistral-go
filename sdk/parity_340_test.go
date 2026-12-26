@@ -32,7 +32,7 @@ func TestPython340Endpoints(t *testing.T) {
 			return e
 		}},
 		{"session get", "GET", "/v1/audio/sessions/s", `{"id":"s"}`, func(c *MistralClient) error { _, e := c.GetAudioSession("s"); return e }},
-		{"session close", "DELETE", "/v1/audio/sessions/s", "", func(c *MistralClient) error { return c.CloseAudioSession("s") }},
+		{"session close", "POST", "/v1/audio/sessions/s/close", "", func(c *MistralClient) error { return c.CloseAudioSession("s") }},
 		{"responses create", "POST", "/v1/responses", `{"id":"r","model":"m","output":[],"parallel_tool_calls":true,"tool_choice":"auto","tools":[]}`, func(c *MistralClient) error {
 			_, e := c.CreateResponse(&CreateResponseRequest{Model: "m", Input: "hello", Tools: []any{}, AdditionalProperties: map[string]any{"extension": true}})
 			return e

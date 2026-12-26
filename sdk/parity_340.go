@@ -64,6 +64,11 @@ func (c *MistralClient) GetAudioSession(id string) (*AudioSessionResponse, error
 	return requestTyped[AudioSessionResponse](c, http.MethodGet, nil, "v1/audio/sessions/"+url.PathEscape(id))
 }
 func (c *MistralClient) CloseAudioSession(id string) error {
+	_, err := c.request(http.MethodPost, nil, "v1/audio/sessions/"+url.PathEscape(id)+"/close", false, nil)
+	return err
+}
+
+func (c *MistralClient) DeleteAudioSession(id string) error {
 	_, err := c.request(http.MethodDelete, nil, "v1/audio/sessions/"+url.PathEscape(id), false, nil)
 	return err
 }

@@ -160,12 +160,18 @@ type ListWorkflowDeploymentsParams struct {
 }
 
 type DeploymentWorkerSpec struct {
-	RepositoryURL  *string  `json:"repository_url,omitempty"`
-	ArchiveID      *string  `json:"archive_id,omitempty"`
-	RequestedRoles []string `json:"requested_roles,omitempty"`
-	BackendSpec    any      `json:"backend_spec,omitempty"`
-	GitHubURL      string   `json:"github_url,omitempty"`
-	Revision       *string  `json:"revision,omitempty"`
+	Image          *string                   `json:"image,omitempty"`
+	RegistrySecret *string                   `json:"registry_secret,omitempty"`
+	BuildDirectory *string                   `json:"build_directory,omitempty"`
+	DockerfilePath *string                   `json:"dockerfile_path,omitempty"`
+	SkipSubmodules *bool                     `json:"skip_submodules,omitempty"`
+	Secrets        []DeploymentSecretBinding `json:"secrets,omitempty"`
+	RepositoryURL  *string                   `json:"repository_url,omitempty"`
+	ArchiveID      *string                   `json:"archive_id,omitempty"`
+	RequestedRoles []string                  `json:"requested_roles,omitempty"`
+	BackendSpec    any                       `json:"backend_spec,omitempty"`
+	GitHubURL      string                    `json:"github_url,omitempty"`
+	Revision       *string                   `json:"revision,omitempty"`
 	// Deprecated: removed upstream; configure the backend build instead.
 	Entrypoint *string `json:"-"`
 	// Deprecated: use BackendSpec.BuildDirectory.
@@ -186,10 +192,16 @@ type GitCommitMetadata struct {
 }
 
 type DeploymentWorkerSpecResponse struct {
-	BackendSpec any     `json:"backend_spec"`
-	GitHubURL   string  `json:"github_url,omitempty"`
-	Type        *string `json:"type,omitempty"`
-	Revision    *string `json:"revision,omitempty"`
+	Image          *string                   `json:"image,omitempty"`
+	RegistrySecret *string                   `json:"registry_secret,omitempty"`
+	BuildDirectory *string                   `json:"build_directory,omitempty"`
+	DockerfilePath *string                   `json:"dockerfile_path,omitempty"`
+	SkipSubmodules *bool                     `json:"skip_submodules,omitempty"`
+	Secrets        []DeploymentSecretBinding `json:"secrets,omitempty"`
+	BackendSpec    any                       `json:"backend_spec"`
+	GitHubURL      string                    `json:"github_url,omitempty"`
+	Type           *string                   `json:"type,omitempty"`
+	Revision       *string                   `json:"revision,omitempty"`
 	// Deprecated: removed upstream; configure the backend build instead.
 	Entrypoint *string `json:"-"`
 	// Deprecated: use BackendSpec.BuildDirectory.

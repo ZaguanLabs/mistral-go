@@ -30,14 +30,14 @@ func (t *testVoiceTransport) AddFunctionHandlers([]*VoiceFunctionHandler) {}
 func (t *testVoiceTransport) Close() error                                { t.closes.Add(1); return nil }
 
 func TestPython340VoiceLifecycle(t *testing.T) {
-	var creates, deletes atomic.Int32
+	var creates, closes atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.Method {
-		case "POST":
+		switch {
+		case r.Method == "POST" && r.URL.Path == "/v1/audio/sessions":
 			creates.Add(1)
 			w.Write([]byte(`{"id":"session","participant_token":"secret","server_url":"wss://media.test"}`))
-		case "DELETE":
-			deletes.Add(1)
+		case r.Method == "POST" && r.URL.Path == "/v1/audio/sessions/session/close":
+			closes.Add(1)
 			w.WriteHeader(204)
 		default:
 			t.Errorf("unexpected %s", r.Method)
@@ -90,7 +90,7 @@ func TestPython340VoiceLifecycle(t *testing.T) {
 	if err := session.Wait(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	if transport.closes.Load() != 1 || deletes.Load() != 1 || disconnected.Load() != 1 {
+	if transport.closes.Load() != 1 || closes.Load() != 1 || disconnected.Load() != 1 {
 		t.Fatal("close not idempotent")
 	}
 	if session.Connect(context.Background()) == nil {

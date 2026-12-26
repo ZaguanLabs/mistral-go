@@ -5,14 +5,16 @@ import (
 	"context"
 	"crypto/aes"
 	"crypto/cipher"
+	"crypto/hkdf"
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
+	"crypto/sha3"
 	"encoding/base64"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
-	"github.com/google/uuid"
 	"math"
 	"net/http"
 	"net/url"
@@ -21,6 +23,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/google/uuid"
 	"github.com/klauspost/compress/zstd"
 	"github.com/vmihailenco/msgpack/v5"
 )
@@ -48,6 +51,7 @@ type workflowEncoding struct {
 	mode            string
 	main, secondary cipher.AEAD
 	hashKey         []byte
+	blobKey         []byte
 	compress        *WorkflowCompression
 	store           WorkflowBlobStore
 	offloadMin      int
@@ -81,6 +85,10 @@ func (c *MistralClient) WithWorkflowEncoding(ctx context.Context, config Workflo
 			return nil, err
 		}
 		enc.main, err = cipher.NewGCM(block)
+		if err != nil {
+			return nil, err
+		}
+		enc.blobKey, err = hkdf.Key(sha256.New, key, nil, "mistralai-workflows/blob-key/v1", 32)
 		if err != nil {
 			return nil, err
 		}
@@ -140,6 +148,9 @@ func (e *workflowEncoding) open(data []byte) ([]byte, error) {
 	return plain, err
 }
 func (e *workflowEncoding) transformFields(value any, encrypt bool) (bool, error) {
+	return e.visitFields(value, encrypt, e.seal)
+}
+func (e *workflowEncoding) visitFields(value any, encrypt bool, seal func([]byte) ([]byte, error)) (bool, error) {
 	var changed bool
 	var children []any
 	switch v := value.(type) {
@@ -150,7 +161,7 @@ func (e *workflowEncoding) transformFields(value any, encrypt bool) (bool, error
 				return false, fmt.Errorf("workflow encrypted field requires string data")
 			}
 			if encrypt {
-				data, err := e.seal([]byte(s))
+				data, err := seal([]byte(s))
 				if err != nil {
 					return false, err
 				}
@@ -168,14 +179,19 @@ func (e *workflowEncoding) transformFields(value any, encrypt bool) (bool, error
 			}
 			return true, nil
 		}
-		for _, child := range v {
-			children = append(children, child)
+		keys := make([]string, 0, len(v))
+		for k := range v {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		for _, k := range keys {
+			children = append(children, v[k])
 		}
 	case []any:
 		children = v
 	}
 	for _, child := range children {
-		ok, err := e.transformFields(child, encrypt)
+		ok, err := e.visitFields(child, encrypt, seal)
 		if err != nil {
 			return false, err
 		}
@@ -347,27 +363,24 @@ func (e *workflowEncoding) encode(ctx context.Context, value any, id string, sch
 			opts = append(opts, "encrypted-partial")
 		}
 	}
-	if cfg := e.compress; cfg != nil && len(raw) >= cfg.MinSizeBytes {
-		enc, err := zstd.NewWriter(nil, zstd.WithEncoderLevel(zstd.EncoderLevelFromZstd(cfg.Level)), zstd.WithEncoderConcurrency(1))
+	raw, compressed, err := e.compressPayload(raw)
+	if err != nil {
+		return nil, err
+	}
+	if compressed {
+		opts = append(opts, "compressed")
+	}
+	// Name encrypted blobs from the pre-encryption bytes so retries reuse the object.
+	source := raw
+	if e.mode == "full" {
+		raw, err = e.seal(raw)
 		if err != nil {
 			return nil, err
 		}
-		compressed := enc.EncodeAll(raw, nil)
-		enc.Close()
-		if len(compressed) < len(raw) {
-			packed := workflowPackedPayload{Payload: compressed}
-			packed.Compression.Algorithm = "zstd"
-			packed.Compression.Level = cfg.Level
-			raw, err = msgpack.Marshal(packed)
-			if err != nil {
-				return nil, err
-			}
-			opts = append(opts, "compressed")
-		}
+		opts = append(opts, "encrypted")
 	}
 	if !schedule && e.store != nil && len(raw) >= e.offloadMin {
-		key := fmt.Sprintf("temporal-payload/%s/%s/sha256:%x", url.QueryEscape(e.namespace), url.QueryEscape(id), sha256.Sum256(raw))
-		key = strings.ReplaceAll(key, "+", "%20")
+		key := e.blobName(id, source)
 		if err = e.store.PutIfAbsent(ctx, key, raw); err != nil {
 			return nil, err
 		}
@@ -376,13 +389,13 @@ func (e *workflowEncoding) encode(ctx context.Context, value any, id string, sch
 			return nil, err
 		}
 		opts = append(opts, "offloaded")
-	}
-	if e.mode == "full" {
-		raw, err = e.seal(raw)
-		if err != nil {
-			return nil, err
+		if e.mode == "full" {
+			raw, err = e.seal(raw)
+			if err != nil {
+				return nil, err
+			}
+			opts = append(opts, "encrypted")
 		}
-		opts = append(opts, "encrypted")
 	}
 	envelope["b64payload"] = base64.StdEncoding.EncodeToString(raw)
 	envelope["encoding_options"] = opts
@@ -612,4 +625,106 @@ func (e *workflowEncoding) decodeEvent(ctx context.Context, event map[string]any
 		payload["encoding_options"] = []string{}
 	}
 	return nil
+}
+func (e *workflowEncoding) blobName(id string, data []byte) string {
+	prefix := "temporal-payload/" + url.QueryEscape(e.namespace) + "/" + url.QueryEscape(id) + "/"
+	prefix = strings.ReplaceAll(prefix, "+", "%20")
+	if e.mode == "full" {
+		return fmt.Sprintf("%shmac-sha256:%x", prefix, workflowMAC(e.blobKey, data))
+	}
+	return fmt.Sprintf("%ssha256:%x", prefix, sha256.Sum256(data))
+}
+
+func (e *workflowEncoding) compressPayload(raw []byte) ([]byte, bool, error) {
+	cfg := e.compress
+	if cfg == nil || len(raw) < cfg.MinSizeBytes {
+		return raw, false, nil
+	}
+	enc, err := zstd.NewWriter(nil, zstd.WithEncoderLevel(zstd.EncoderLevelFromZstd(cfg.Level)), zstd.WithEncoderConcurrency(1))
+	if err != nil {
+		return nil, false, err
+	}
+	defer enc.Close()
+	compressed := enc.EncodeAll(raw, nil)
+	if len(compressed) >= len(raw) {
+		return raw, false, nil
+	}
+	packed := workflowPackedPayload{Payload: compressed}
+	packed.Compression.Algorithm = "zstd"
+	packed.Compression.Level = cfg.Level
+	data, err := msgpack.Marshal(packed)
+	return data, true, err
+}
+
+type WorkflowSizeOptions struct {
+	ExecutionID    string
+	DisableOffload bool
+	ForceOffload   bool
+}
+
+// EstimateEncodedPayloadSize reports the encoded byte count before base64, without
+// uploading blobs or drawing nonces. Compressed partial encryption includes a margin.
+func (c *MistralClient) EstimateEncodedPayloadSize(data []byte, opts WorkflowSizeOptions) (int, []string, error) {
+	e := c.workflowEncoding
+	options := []string{}
+	if e == nil {
+		return len(data), options, nil
+	}
+	count := 0
+	if e.mode == "partial" && json.Valid(data) {
+		value, err := workflowValue(data)
+		if err != nil {
+			return 0, nil, err
+		}
+		seed := sha256.Sum256(data)
+		changed, err := e.visitFields(value, true, func(field []byte) ([]byte, error) {
+			// Deterministic placeholders approximate the compressibility of sealed fields.
+			input := binary.BigEndian.AppendUint64(seed[:], uint64(count))
+			count++
+			return sha3.SumSHAKE128(input, len(field)+e.main.NonceSize()+e.main.Overhead()), nil
+		})
+		if err != nil {
+			return 0, nil, err
+		}
+		if changed {
+			data, err = workflowJSON(value)
+			if err != nil {
+				return 0, nil, err
+			}
+			options = append(options, "encrypted-partial")
+		}
+	}
+	margin := 0
+	if count > 0 && e.compress != nil && len(data) >= e.compress.MinSizeBytes {
+		margin = 4096 + 4*count
+	}
+	data, compressed, err := e.compressPayload(data)
+	if err != nil {
+		return 0, nil, err
+	}
+	if compressed {
+		options = append(options, "compressed")
+	}
+	overhead := 0
+	if e.mode == "full" {
+		overhead = e.main.NonceSize() + e.main.Overhead()
+		options = append(options, "encrypted")
+	}
+	size := len(data) + overhead
+	bound := size + margin
+	if !opts.DisableOffload && e.store != nil && opts.ExecutionID != "" && (opts.ForceOffload || bound >= e.offloadMin) {
+		ref, err := json.Marshal(map[string]string{"key": e.blobName(opts.ExecutionID, data)})
+		if err != nil {
+			return 0, nil, err
+		}
+		if opts.ForceOffload || size-margin >= e.offloadMin {
+			options = append(options, "offloaded")
+			if e.mode == "full" {
+				options = append(options, "encrypted")
+			}
+			return len(ref) + overhead, options, nil
+		}
+		bound = max(bound, len(ref)+overhead)
+	}
+	return bound, options, nil
 }

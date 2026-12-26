@@ -42,6 +42,9 @@ type ModelCapabilities struct {
 
 // ModelCard represents a model card.
 type ModelCard struct {
+	MaxImages                      *int                            `json:"max_images,omitempty"`
+	ReasoningEfforts               []string                        `json:"reasoning_efforts,omitempty"`
+	ReleasedAt                     *string                         `json:"released_at,omitempty"`
 	AudioTranscriptionCapabilities *AudioTranscriptionCapabilities `json:"audio_transcription_capabilities,omitempty"`
 	AudioSpeechCapabilities        *AudioSpeechCapabilities        `json:"audio_speech_capabilities,omitempty"`
 	BillingModelName               *string                         `json:"billing_model_name,omitempty"`

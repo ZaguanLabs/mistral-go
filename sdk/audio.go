@@ -20,6 +20,7 @@ const (
 
 // TranscriptionRequest represents a request for audio transcription
 type TranscriptionRequest struct {
+	Languages              []string               `json:"languages,omitempty"`
 	SpeakerReferences      map[string]string      `json:"speaker_references,omitempty"`
 	Model                  string                 `json:"model"`
 	File                   io.Reader              `json:"-"` // File content (not serialized)
@@ -108,6 +109,11 @@ func (c *MistralClient) Transcribe(model string, file io.Reader, filename string
 	}
 
 	// Add optional fields
+	for _, language := range params.Languages {
+		if err := writer.WriteField("languages[]", language); err != nil {
+			return nil, err
+		}
+	}
 	if params.Language != nil {
 		if err := writer.WriteField("language", *params.Language); err != nil {
 			return nil, fmt.Errorf("failed to write language field: %w", err)
@@ -246,6 +252,11 @@ func (c *MistralClient) TranscribeStream(model string, file io.Reader, filename 
 	if err := writer.WriteField("stream", "true"); err != nil {
 		return nil, fmt.Errorf("failed to write stream field: %w", err)
 	}
+	for _, language := range params.Languages {
+		if err := writer.WriteField("languages[]", language); err != nil {
+			return nil, err
+		}
+	}
 	if params.Language != nil {
 		if err := writer.WriteField("language", *params.Language); err != nil {
 			return nil, fmt.Errorf("failed to write language field: %w", err)
@@ -326,6 +337,9 @@ func buildTranscriptionRequestMap(params *TranscriptionRequest) map[string]inter
 	}
 	if params.FileID != nil {
 		reqMap["file_id"] = *params.FileID
+	}
+	if params.Languages != nil {
+		reqMap["languages"] = params.Languages
 	}
 	if params.Language != nil {
 		reqMap["language"] = *params.Language

@@ -215,6 +215,7 @@ type AudioSessionUpdateResponse struct {
 	BridgeMetadata  *AmazonConnectContact            `json:"bridge_metadata,omitempty"`
 }
 type AuthenticationConfiguration struct {
+	ScopesOutdated     *bool              `json:"scopes_outdated,omitempty"`
 	Name               string             `json:"name"`
 	AuthenticationType AuthenticationType `json:"authentication_type"`
 	Scope              ConsumerType       `json:"scope"`
@@ -234,11 +235,13 @@ func (v AuthenticationConfiguration) MarshalJSON() ([]byte, error) {
 }
 
 type BudgetDetail struct {
-	UsagePercentage float64   `json:"usage_percentage"`
-	InitialBudget   float64   `json:"initial_budget"`
-	ResetAt         time.Time `json:"reset_at"`
-	Currency        *string   `json:"currency,omitempty"`
-	PaygEnabled     *bool     `json:"payg_enabled,omitempty"`
+	Included        bool           `json:"included,omitempty"`
+	Windows         []BudgetWindow `json:"windows,omitempty"`
+	UsagePercentage float64        `json:"usage_percentage"`
+	InitialBudget   float64        `json:"initial_budget"`
+	ResetAt         time.Time      `json:"reset_at"`
+	Currency        *string        `json:"currency,omitempty"`
+	PaygEnabled     *bool          `json:"payg_enabled,omitempty"`
 }
 
 func (v BudgetDetail) MarshalJSON() ([]byte, error) {
@@ -490,6 +493,8 @@ func (v CreateScorerRequest) MarshalJSON() ([]byte, error) {
 }
 
 type CreateTrigger struct {
+	Description   *string             `json:"description,omitempty"`
+	Metadata      map[string]any      `json:"metadata,omitempty"`
 	EventSourceID string              `json:"event_source_id"`
 	Handler       TriggerHandler      `json:"handler"`
 	Action        CreateTriggerAction `json:"action"`
@@ -511,7 +516,7 @@ func (v CreateTrigger) MarshalJSON() ([]byte, error) {
 	}
 	for _, key := range v.ExplicitNulls {
 		switch key {
-		case "filters":
+		case "filters", "description":
 			fields[key] = json.RawMessage("null")
 		default:
 			return nil, fmt.Errorf("field %q does not accept explicit null", key)
@@ -696,6 +701,12 @@ func (v DeploymentObservedState) MarshalJSON() ([]byte, error) {
 }
 
 type DeploymentWorkerSpecInput struct {
+	Image          *string                            `json:"image,omitempty"`
+	RegistrySecret *string                            `json:"registry_secret,omitempty"`
+	BuildDirectory *string                            `json:"build_directory,omitempty"`
+	DockerfilePath *string                            `json:"dockerfile_path,omitempty"`
+	SkipSubmodules *bool                              `json:"skip_submodules,omitempty"`
+	Secrets        []DeploymentSecretBinding          `json:"secrets,omitempty"`
 	GithubURL      *string                            `json:"github_url,omitempty"`
 	RepositoryURL  *string                            `json:"repository_url,omitempty"`
 	Revision       *string                            `json:"revision,omitempty"`
@@ -952,6 +963,7 @@ func (v GeneratedToolFiller) MarshalJSON() ([]byte, error) {
 }
 
 type GetBudgetResponse struct {
+	Merged     *bool        `json:"merged,omitempty"`
 	VibeBudget BudgetDetail `json:"vibe_budget"`
 	APIBudget  BudgetDetail `json:"api_budget"`
 }
@@ -1459,6 +1471,7 @@ func (v RealtimeSpeechInputTextFlush) MarshalJSON() ([]byte, error) {
 }
 
 type RealtimeSpeechSession struct {
+	Language       *string                     `json:"language,omitempty"`
 	Watermarking   *bool                       `json:"watermarking,omitempty"`
 	RequestID      string                      `json:"request_id"`
 	Model          string                      `json:"model"`
@@ -1519,6 +1532,8 @@ func (v RealtimeSpeechSessionUpdateMessage) MarshalJSON() ([]byte, error) {
 }
 
 type RealtimeSpeechSessionUpdatePayload struct {
+	Language       *string                      `json:"language,omitempty"`
+	VoiceLocale    *string                      `json:"voice_locale,omitempty"`
 	Watermarking   *bool                        `json:"watermarking,omitempty"`
 	Voice          *string                      `json:"voice,omitempty"`
 	RefAudio       *string                      `json:"ref_audio,omitempty"`
@@ -1548,7 +1563,7 @@ func (v RealtimeSpeechSessionUpdatePayload) MarshalJSON() ([]byte, error) {
 	}
 	for _, key := range v.ExplicitNulls {
 		switch key {
-		case "voice", "ref_audio", "streaming_mode", "response_format", "expressiveness", "phoneme_hints", "watermarking":
+		case "voice", "ref_audio", "streaming_mode", "response_format", "expressiveness", "phoneme_hints", "watermarking", "language", "voice_locale":
 			fields[key] = json.RawMessage("null")
 		default:
 			return nil, fmt.Errorf("field %q does not accept explicit null", key)
@@ -2503,6 +2518,10 @@ func (v *TranscriptionStreamTextDelta) UnmarshalJSON(data []byte) error {
 }
 
 type Trigger struct {
+	State          *TriggerState     `json:"state,omitempty"`
+	DeactivatedAt  *time.Time        `json:"deactivated_at,omitempty"`
+	Description    *string           `json:"description,omitempty"`
+	Metadata       map[string]any    `json:"metadata,omitempty"`
 	ID             string            `json:"id"`
 	CreatorID      string            `json:"creator_id"`
 	WorkspaceID    string            `json:"workspace_id"`
@@ -2871,6 +2890,12 @@ type WorkflowTagsAddRequest struct {
 	Tags []string `json:"tags"`
 }
 type WorkflowsWorkerSpecUpdate struct {
+	Image          *string                            `json:"image,omitempty"`
+	RegistrySecret *string                            `json:"registry_secret,omitempty"`
+	BuildDirectory *string                            `json:"build_directory,omitempty"`
+	DockerfilePath *string                            `json:"dockerfile_path,omitempty"`
+	SkipSubmodules *bool                              `json:"skip_submodules,omitempty"`
+	Secrets        []DeploymentSecretBinding          `json:"secrets,omitempty"`
 	GithubURL      *string                            `json:"github_url,omitempty"`
 	RepositoryURL  *string                            `json:"repository_url,omitempty"`
 	Revision       *string                            `json:"revision,omitempty"`

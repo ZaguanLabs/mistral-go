@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.14.0 - 2026-12-26
+
+- Add account controls, spending limits, observability destinations, scorer versions and templates, trigger state changes and managed document updates.
+- Add resumable run history, deployment build settings and payload size estimation. Encrypt offloaded data and its reference in full encryption mode.
+- Separate audio session close and delete, add multilingual transcription, immediate flush and speech locale controls.
+- Extend evaluation filters and progress models. Retain the deprecated comparison method for existing clients.
+
 ## 3.11.0 - 2026-12-03
 
 - Add text and media watermark detection and watermark controls for chat, speech and realtime speech.

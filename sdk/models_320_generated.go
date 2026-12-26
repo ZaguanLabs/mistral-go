@@ -252,16 +252,18 @@ func (v UnknownEvaluationResultSpec) MarshalJSON() ([]byte, error) {
 }
 
 type EvaluationRunFilterInput struct {
-	RunIds        []string               `json:"run_ids,omitempty"`
-	EvaluationIds []string               `json:"evaluation_ids,omitempty"`
-	CreatorIds    []string               `json:"creator_ids,omitempty"`
-	ProjectIds    []string               `json:"project_ids,omitempty"`
-	Ownership     *RunOwnershipFilter    `json:"ownership,omitempty"`
-	Tags          *TagFilter             `json:"tags,omitempty"`
-	ScoreFilters  *ScoreFilterGroup      `json:"score_filters,omitempty"`
-	GoalFilters   *GoalStatusFilterGroup `json:"goal_filters,omitempty"`
-	System        *SystemFilter          `json:"system,omitempty"`
-	Metadata      *MetadataFilterGroup   `json:"metadata,omitempty"`
+	Statuses      []EvaluationRunFilterInputStatus `json:"statuses,omitempty"`
+	UpdatedSince  *time.Time                       `json:"updated_since,omitempty"`
+	RunIds        []string                         `json:"run_ids,omitempty"`
+	EvaluationIds []string                         `json:"evaluation_ids,omitempty"`
+	CreatorIds    []string                         `json:"creator_ids,omitempty"`
+	ProjectIds    []string                         `json:"project_ids,omitempty"`
+	Ownership     *RunOwnershipFilter              `json:"ownership,omitempty"`
+	Tags          *TagFilter                       `json:"tags,omitempty"`
+	ScoreFilters  *ScoreFilterGroup                `json:"score_filters,omitempty"`
+	GoalFilters   *GoalStatusFilterGroup           `json:"goal_filters,omitempty"`
+	System        *SystemFilter                    `json:"system,omitempty"`
+	Metadata      *MetadataFilterGroup             `json:"metadata,omitempty"`
 }
 
 func (v EvaluationRunFilterInput) MarshalJSON() ([]byte, error) {
@@ -407,6 +409,7 @@ func (v EvaluationRunOutputRecordV2) MarshalJSON() ([]byte, error) {
 }
 
 type EvaluationRunRecordFilterInput struct {
+	Statuses      []RecordExecutionStatus   `json:"statuses,omitempty"`
 	InputFilters  *ContentSearchFilterGroup `json:"input_filters,omitempty"`
 	OutputFilters *ContentSearchFilterGroup `json:"output_filters,omitempty"`
 	ScoreFilters  *ScoreFilterGroup         `json:"score_filters,omitempty"`
@@ -434,6 +437,10 @@ type EvaluationRunScoreV2 struct {
 	Error     *string        `json:"error,omitempty"`
 }
 type EvaluationRunV2Response struct {
+	LastHeartbeatAt   *time.Time                         `json:"last_heartbeat_at,omitempty"`
+	InputRecordCount  *int                               `json:"input_record_count,omitempty"`
+	StatusReason      *string                            `json:"status_reason,omitempty"`
+	ProgressSnapshot  *RunProgressSnapshot               `json:"progress_snapshot,omitempty"`
 	DatasetQuery      *DatasetQuery                      `json:"dataset_query,omitempty"`
 	ID                string                             `json:"id"`
 	CreatedAt         time.Time                          `json:"created_at"`
@@ -460,6 +467,10 @@ type EvaluationRunV2Response struct {
 	CreatorType       *PrincipalType                     `json:"creator_type,omitempty"`
 	RecordCount       *int                               `json:"record_count,omitempty"`
 	FailedRecordCount *int                               `json:"failed_record_count,omitempty"`
+	OrganizationID    *string                            `json:"organization_id,omitempty"`
+	WorkspaceID       *string                            `json:"workspace_id,omitempty"`
+	Evaluation        *RunEvaluationSummary              `json:"evaluation,omitempty"`
+	Project           *RunProjectSummary                 `json:"project,omitempty"`
 }
 
 func (v EvaluationRunV2Response) MarshalJSON() ([]byte, error) {
@@ -515,6 +526,12 @@ func (v EvaluationRunV2Response) MarshalJSON() ([]byte, error) {
 }
 
 type EvaluationRunV2WithRefsResponse struct {
+	OrganizationID    *string                            `json:"organization_id,omitempty"`
+	WorkspaceID       *string                            `json:"workspace_id,omitempty"`
+	LastHeartbeatAt   *time.Time                         `json:"last_heartbeat_at,omitempty"`
+	InputRecordCount  *int                               `json:"input_record_count,omitempty"`
+	StatusReason      *string                            `json:"status_reason,omitempty"`
+	ProgressSnapshot  *RunProgressSnapshot               `json:"progress_snapshot,omitempty"`
 	DatasetQuery      *DatasetQuery                      `json:"dataset_query,omitempty"`
 	ID                string                             `json:"id"`
 	CreatedAt         time.Time                          `json:"created_at"`
@@ -941,6 +958,7 @@ func (v ModerationDefinitionV1) MarshalJSON() ([]byte, error) {
 }
 
 type NumericStatistics struct {
+	Histogram        []HistogramBin         `json:"histogram,omitempty"`
 	StdError         *float64               `json:"std_error,omitempty"`
 	ScorerErrorCount *int                   `json:"scorer_error_count,omitempty"`
 	ExpectedCount    *int                   `json:"expected_count,omitempty"`

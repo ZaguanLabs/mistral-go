@@ -145,6 +145,25 @@ func (c *MistralClient) request(method string, jsonData map[string]interface{}, 
 	if resp.StatusCode >= 400 {
 		defer resp.Body.Close()
 		responseBytes, _ := io.ReadAll(resp.Body)
+		if strings.HasPrefix(strings.TrimPrefix(uri.Path, "/"), "v1/context/search-indexes") {
+			var data struct {
+				Type       string `json:"type"`
+				DocumentID string `json:"document_id"`
+				Detail     string `json:"detail"`
+			}
+			if json.Unmarshal(responseBytes, &data) == nil {
+				apiErr := NewMistralAPIError(string(responseBytes), resp.StatusCode, resp.Header)
+				if resp.StatusCode == http.StatusConflict && method == http.MethodPost && strings.HasSuffix(uri.Path, "/search-indexes") {
+					return nil, &IndexRefusedError{apiErr, data.Detail}
+				}
+				if resp.StatusCode == http.StatusNotFound && method == http.MethodPatch && strings.Contains(uri.Path, "/documents/") {
+					if data.Type == "document_not_found" || data.DocumentID != "" {
+						return nil, &DocumentNotFoundError{apiErr, data.DocumentID}
+					}
+					return nil, &IndexNotFoundError{apiErr, data.Detail}
+				}
+			}
+		}
 		if resp.StatusCode == http.StatusBadRequest && (method == http.MethodPost || method == http.MethodPatch) && strings.HasPrefix(strings.TrimPrefix(uri.Path, "/"), "v1/connectors") {
 			var data struct {
 				Detail *string             `json:"detail"`

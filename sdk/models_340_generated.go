@@ -620,6 +620,8 @@ func (v AudioSessionResponse) MarshalJSON() ([]byte, error) {
 }
 
 type AudioSpeechCapabilities struct {
+	Expressiveness  *bool    `json:"expressiveness,omitempty"`
+	PhonemeHints    *bool    `json:"phoneme_hints,omitempty"`
 	Modes           []string `json:"modes,omitempty"`
 	Instruction     *bool    `json:"instruction,omitempty"`
 	ResponseFormats []string `json:"response_formats,omitempty"`
@@ -708,6 +710,7 @@ func (v AudioToolTranscriptTurn) MarshalJSON() ([]byte, error) {
 }
 
 type AudioTranscriptionCapabilities struct {
+	MultiLanguage          *bool                 `json:"multi_language,omitempty"`
 	Modes                  []string              `json:"modes,omitempty"`
 	Diarization            *bool                 `json:"diarization,omitempty"`
 	ContextBias            *bool                 `json:"context_bias,omitempty"`
@@ -771,6 +774,7 @@ func (v AudioTranscriptionCapabilities) MarshalJSON() ([]byte, error) {
 }
 
 type AudioTranscriptionRequest struct {
+	Languages              []string               `json:"languages,omitempty"`
 	Model                  string                 `json:"model"`
 	File                   any                    `json:"file,omitempty"`
 	FileURL                *string                `json:"file_url,omitempty"`
@@ -827,6 +831,7 @@ func (v AudioTranscriptionRequest) MarshalJSON() ([]byte, error) {
 }
 
 type AudioTranscriptionRequestStream struct {
+	Languages              []string               `json:"languages,omitempty"`
 	Model                  string                 `json:"model"`
 	File                   any                    `json:"file,omitempty"`
 	FileURL                *string                `json:"file_url,omitempty"`
@@ -883,9 +888,10 @@ func (v AudioTranscriptionRequestStream) MarshalJSON() ([]byte, error) {
 }
 
 type AudioTTSConfig struct {
-	Model          *string  `json:"model,omitempty"`
-	VoiceID        *string  `json:"voice_id,omitempty"`
-	Expressiveness *float64 `json:"expressiveness,omitempty"`
+	PhonemeHints   map[string][]IPAPhoneme `json:"phoneme_hints,omitempty"`
+	Model          *string                 `json:"model,omitempty"`
+	VoiceID        *string                 `json:"voice_id,omitempty"`
+	Expressiveness *float64                `json:"expressiveness,omitempty"`
 }
 type AudioTurnConfig struct {
 	AllowInterruptions *bool                  `json:"allow_interruptions,omitempty"`
@@ -915,6 +921,9 @@ func (v AudioUserTranscriptTurn) MarshalJSON() ([]byte, error) {
 }
 
 type BaseModelCard struct {
+	MaxImages                      *int                            `json:"max_images,omitempty"`
+	ReasoningEfforts               []string                        `json:"reasoning_efforts,omitempty"`
+	ReleasedAt                     *string                         `json:"released_at,omitempty"`
 	ID                             string                          `json:"id"`
 	Capabilities                   ModelCapabilities               `json:"capabilities"`
 	Object                         *string                         `json:"object,omitempty"`
@@ -3173,6 +3182,7 @@ type RawAudio struct {
 	Data string `json:"data"`
 }
 type RealtimeTranscriptionSessionUpdatePayload struct {
+	Languages              []string             `json:"languages,omitempty"`
 	AudioFormat            *AudioFormat         `json:"audio_format,omitempty"`
 	TargetStreamingDelayMs *int                 `json:"target_streaming_delay_ms,omitempty"`
 	Diarize                *bool                `json:"diarize,omitempty"`
@@ -7533,6 +7543,7 @@ func (v UnknownVoiceAgentCustomConnectorAuthorization) MarshalJSON() ([]byte, er
 }
 
 type VoiceAgentCustomConnector struct {
+	TimeoutMS         *int                                    `json:"timeout_ms,omitempty"`
 	ConnectorID       string                                  `json:"connector_id"`
 	Type              string                                  `json:"type,omitempty"`
 	Authorization     *VoiceAgentCustomConnectorAuthorization `json:"authorization,omitempty"`

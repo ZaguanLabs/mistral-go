@@ -16,6 +16,8 @@ const (
 )
 
 type SpeechRequest struct {
+	Language            *string                 `json:"language,omitempty"`
+	VoiceLocale         *string                 `json:"voice_locale,omitempty"`
 	NullWatermarking    bool                    `json:"-"`
 	Watermarking        *bool                   `json:"watermarking,omitempty"`
 	Expressiveness      *float64                `json:"expressiveness,omitempty"`
@@ -103,12 +105,13 @@ func (c *MistralClient) Speech(req *SpeechRequest) (*SpeechResponse, error) {
 		return nil, fmt.Errorf("request cannot be nil")
 	}
 	body := optionalRequestMap(map[string]any{
-		"input":                req.Input,
-		"model":                req.Model,
-		"metadata":             req.Metadata,
-		"stream":               req.Stream,
-		"prompt_cache_key":     req.PromptCacheKey,
-		"watermarking":         req.Watermarking,
+		"input":            req.Input,
+		"model":            req.Model,
+		"metadata":         req.Metadata,
+		"stream":           req.Stream,
+		"prompt_cache_key": req.PromptCacheKey,
+		"watermarking":     req.Watermarking,
+		"language":         req.Language, "voice_locale": req.VoiceLocale,
 		"voice_id":             req.VoiceID,
 		"ref_audio":            req.RefAudio,
 		"response_format":      req.ResponseFormat,
@@ -139,12 +142,13 @@ func (c *MistralClient) SpeechStream(req *SpeechRequest) (<-chan StreamEvent, er
 	stream := true
 	req.Stream = &stream
 	body := optionalRequestMap(map[string]any{
-		"input":                req.Input,
-		"model":                req.Model,
-		"metadata":             req.Metadata,
-		"stream":               req.Stream,
-		"prompt_cache_key":     req.PromptCacheKey,
-		"watermarking":         req.Watermarking,
+		"input":            req.Input,
+		"model":            req.Model,
+		"metadata":         req.Metadata,
+		"stream":           req.Stream,
+		"prompt_cache_key": req.PromptCacheKey,
+		"watermarking":     req.Watermarking,
+		"language":         req.Language, "voice_locale": req.VoiceLocale,
 		"voice_id":             req.VoiceID,
 		"ref_audio":            req.RefAudio,
 		"response_format":      req.ResponseFormat,

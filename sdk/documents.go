@@ -13,26 +13,27 @@ import (
 
 // Document represents a document in a library
 type Document struct {
-	ID                          string         `json:"id"`
-	Object                      string         `json:"object,omitempty"`
-	LibraryID                   string         `json:"library_id"`
-	Hash                        *string        `json:"hash"`
-	MimeType                    *string        `json:"mime_type"`
-	Extension                   *string        `json:"extension"`
-	Size                        *int64         `json:"size"`
-	Name                        string         `json:"name"`
-	CreatedAt                   int64          `json:"created_at"`
-	ProcessingStatus            string         `json:"processing_status"`
-	UploadedByID                *string        `json:"uploaded_by_id"`
-	UploadedByType              string         `json:"uploaded_by_type"`
-	TokensProcessingTotal       int            `json:"tokens_processing_total"`
-	Summary                     *string        `json:"summary,omitempty"`
-	LastProcessedAt             *int64         `json:"last_processed_at,omitempty"`
-	NumberOfPages               *int           `json:"number_of_pages,omitempty"`
-	TokensProcessingMainContent *int           `json:"tokens_processing_main_content,omitempty"`
-	TokensProcessingSummary     *int           `json:"tokens_processing_summary,omitempty"`
-	URL                         *string        `json:"url,omitempty"`
-	Attributes                  map[string]any `json:"attributes,omitempty"`
+	ProcessErrorCode            *DocumentProcessErrorCode `json:"process_error_code,omitempty"`
+	ID                          string                    `json:"id"`
+	Object                      string                    `json:"object,omitempty"`
+	LibraryID                   string                    `json:"library_id"`
+	Hash                        *string                   `json:"hash"`
+	MimeType                    *string                   `json:"mime_type"`
+	Extension                   *string                   `json:"extension"`
+	Size                        *int64                    `json:"size"`
+	Name                        string                    `json:"name"`
+	CreatedAt                   int64                     `json:"created_at"`
+	ProcessingStatus            string                    `json:"processing_status"`
+	UploadedByID                *string                   `json:"uploaded_by_id"`
+	UploadedByType              string                    `json:"uploaded_by_type"`
+	TokensProcessingTotal       int                       `json:"tokens_processing_total"`
+	Summary                     *string                   `json:"summary,omitempty"`
+	LastProcessedAt             *int64                    `json:"last_processed_at,omitempty"`
+	NumberOfPages               *int                      `json:"number_of_pages,omitempty"`
+	TokensProcessingMainContent *int                      `json:"tokens_processing_main_content,omitempty"`
+	TokensProcessingSummary     *int                      `json:"tokens_processing_summary,omitempty"`
+	URL                         *string                   `json:"url,omitempty"`
+	Attributes                  map[string]any            `json:"attributes,omitempty"`
 }
 
 // DocumentListResponse represents a list of documents

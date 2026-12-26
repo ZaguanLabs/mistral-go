@@ -96,7 +96,7 @@ func (r *RealtimeSpeechConnection) End(ctx context.Context) error {
 	return wsjson.Write(ctx, r.conn, RealtimeSpeechInputTextEnd{})
 }
 func (r *RealtimeSpeechConnection) UpdateSession(ctx context.Context, p RealtimeSpeechSessionUpdatePayload) error {
-	if p.Voice == nil && p.RefAudio == nil && p.StreamingMode == nil && p.ResponseFormat == nil && p.Expressiveness == nil && p.PhonemeHints == nil {
+	if p.Voice == nil && p.RefAudio == nil && p.StreamingMode == nil && p.ResponseFormat == nil && p.Expressiveness == nil && p.PhonemeHints == nil && p.VoiceLocale == nil && p.Language == nil && p.Watermarking == nil && len(p.ExplicitNulls) == 0 {
 		return fmt.Errorf("at least one speech session field is required")
 	}
 	return wsjson.Write(ctx, r.conn, RealtimeSpeechSessionUpdateMessage{Session: p})

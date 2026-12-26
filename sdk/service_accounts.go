@@ -11,15 +11,20 @@ import (
 
 // ServiceAccount is a workspace-scoped identity for automated clients.
 type ServiceAccount struct {
-	ID             string     `json:"id"`
-	Name           string     `json:"name"`
-	CustomerID     string     `json:"customer_id"`
-	OrganizationID string     `json:"organization_id"`
-	WorkspaceID    string     `json:"workspace_id"`
-	Description    *string    `json:"description"`
-	CreatedAt      time.Time  `json:"created_at"`
-	UpdatedAt      time.Time  `json:"updated_at"`
-	DeletedAt      *time.Time `json:"deleted_at"`
+	Kind           ServiceAccountKind `json:"kind,omitempty"`
+	SuspendedAt    *time.Time         `json:"suspended_at,omitempty"`
+	OwnerID        *string            `json:"owner_id,omitempty"`
+	OwnerType      *PrincipalType     `json:"owner_type,omitempty"`
+	RoleIDs        []string           `json:"role_ids,omitempty"`
+	ID             string             `json:"id"`
+	Name           string             `json:"name"`
+	CustomerID     string             `json:"customer_id"`
+	OrganizationID string             `json:"organization_id"`
+	WorkspaceID    string             `json:"workspace_id"`
+	Description    *string            `json:"description"`
+	CreatedAt      time.Time          `json:"created_at"`
+	UpdatedAt      time.Time          `json:"updated_at"`
+	DeletedAt      *time.Time         `json:"deleted_at"`
 }
 type CreateServiceAccountRequest struct {
 	RoleIDs     []string `json:"role_ids,omitempty"`
@@ -28,10 +33,13 @@ type CreateServiceAccountRequest struct {
 	Description *string  `json:"description,omitempty"`
 }
 type UpdateServiceAccountRequest struct {
-	// A nil Description clears the description, matching an explicit Python None.
-	Description *string `json:"description"`
+	// A nil Description clears the description when no role update is supplied.
+	RoleIDs          *[]string `json:"role_ids,omitempty"`
+	ClearDescription bool      `json:"-"`
+	Description      *string   `json:"description"`
 }
 type ListServiceAccountsParams struct {
+	Kind           *ServiceAccountKind
 	Q              *string
 	Order          *Order
 	WorkspaceID    string
@@ -75,7 +83,7 @@ func (c *MistralClient) ListServiceAccounts(params *ListServiceAccountsParams) (
 	if params.WorkspaceID != "" {
 		workspace = &params.WorkspaceID
 	}
-	query := queryWithOptionalValues(map[string]any{"workspace_id": workspace, "offset": params.Offset, "limit": params.Limit, "include_deleted": params.IncludeDeleted, "q": params.Q, "order": params.Order})
+	query := queryWithOptionalValues(map[string]any{"workspace_id": workspace, "offset": params.Offset, "limit": params.Limit, "include_deleted": params.IncludeDeleted, "q": params.Q, "order": params.Order, "kind": params.Kind})
 	return requestTyped[ListServiceAccountsResponse](c, http.MethodGet, nil, appendQuery("v1/service-accounts", query))
 }
 func (c *MistralClient) GetServiceAccount(id string) (*ServiceAccount, error) {
@@ -124,4 +132,13 @@ func requestTyped[T any](c *MistralClient, method string, value any, path string
 		return nil, err
 	}
 	return &result, nil
+}
+
+// MarshalJSON lets a role-only update leave the description unchanged.
+func (v UpdateServiceAccountRequest) MarshalJSON() ([]byte, error) {
+	if v.RoleIDs != nil && v.Description == nil && !v.ClearDescription {
+		return json.Marshal(map[string]any{"role_ids": v.RoleIDs})
+	}
+	type wire UpdateServiceAccountRequest
+	return json.Marshal(wire(v))
 }

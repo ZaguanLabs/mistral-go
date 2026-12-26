@@ -66,3 +66,16 @@ type ConnectorErrorResponse struct {
 func (e *ConnectorErrorResponse) Error() string {
 	return fmt.Sprintf("(HTTP Error %d) %s", e.Response.StatusCode, e.Detail)
 }
+
+type IndexRefusedError struct {
+	*MistralAPIError
+	Detail string
+}
+type IndexNotFoundError struct {
+	*MistralAPIError
+	Detail string
+}
+type DocumentNotFoundError struct {
+	*MistralAPIError
+	DocumentID string
+}

@@ -28,6 +28,7 @@ type AudioFormat struct {
 }
 
 type RealtimeTranscriptionConnectParams struct {
+	Languages         []string             `json:"languages,omitempty"`
 	Diarize           *bool                `json:"diarize,omitempty"`
 	ContextBias       []string             `json:"context_bias,omitempty"`
 	Language          *string              `json:"language,omitempty"`
@@ -40,6 +41,7 @@ type RealtimeTranscriptionConnectParams struct {
 }
 
 type RealtimeTranscriptionSession struct {
+	Languages         []string             `json:"languages,omitempty"`
 	Diarize           *bool                `json:"diarize,omitempty"`
 	ContextBias       []string             `json:"context_bias,omitempty"`
 	Language          *string              `json:"language,omitempty"`
@@ -105,8 +107,8 @@ func (c *MistralClient) RealtimeTranscriptionConnect(ctx context.Context, model 
 		initial: initial,
 	}
 
-	if params != nil && (params.AudioFormat != nil || params.TargetStreamingDelayMS != nil || params.Diarize != nil || params.ContextBias != nil || params.Language != nil || params.SpeakerReferences != nil || params.TurnDetection != nil) {
-		if err := realtime.UpdateSessionWithParams(ctx, &RealtimeTranscriptionSessionUpdatePayload{AudioFormat: params.AudioFormat, TargetStreamingDelayMs: params.TargetStreamingDelayMS, Diarize: params.Diarize, ContextBias: params.ContextBias, Language: params.Language, SpeakerReferences: params.SpeakerReferences, TurnDetection: params.TurnDetection}); err != nil {
+	if params != nil && (params.AudioFormat != nil || params.TargetStreamingDelayMS != nil || params.Diarize != nil || params.ContextBias != nil || params.Language != nil || params.Languages != nil || params.SpeakerReferences != nil || params.TurnDetection != nil) {
+		if err := realtime.UpdateSessionWithParams(ctx, &RealtimeTranscriptionSessionUpdatePayload{AudioFormat: params.AudioFormat, TargetStreamingDelayMs: params.TargetStreamingDelayMS, Diarize: params.Diarize, ContextBias: params.ContextBias, Language: params.Language, Languages: params.Languages, SpeakerReferences: params.SpeakerReferences, TurnDetection: params.TurnDetection}); err != nil {
 			_ = realtime.Close(websocket.StatusInternalError, "session update failed")
 			return nil, err
 		}
@@ -198,6 +200,14 @@ func (r *RealtimeConnection) SendAudio(ctx context.Context, audio []byte) error 
 		"audio": base64.StdEncoding.EncodeToString(audio),
 	}
 	return r.writeJSON(ctx, message)
+}
+
+// FlushNow emits pending words without ending the stream. Wait for transcription.flush_done.
+func (r *RealtimeConnection) FlushNow(ctx context.Context) error {
+	if err := r.ensureOpen(); err != nil {
+		return err
+	}
+	return r.writeJSON(ctx, RealtimeTranscriptionInputAudioFlushNow{})
 }
 
 func (r *RealtimeConnection) FlushAudio(ctx context.Context) error {

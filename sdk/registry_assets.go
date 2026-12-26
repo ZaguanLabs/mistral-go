@@ -9,6 +9,7 @@ import (
 )
 
 type RegistryListParams struct {
+	Search        *string
 	PageSize      *int
 	PageToken     *string
 	Alias         *string
@@ -324,6 +325,7 @@ func (c *MistralClient) listRegistryAssets(path string, params *RegistryListPara
 		params = &RegistryListParams{}
 	}
 	query := queryWithOptionalValues(map[string]any{
+		"search":    params.Search,
 		"page_size": params.PageSize, "page_token": params.PageToken, "alias": params.Alias,
 		"fields": params.Fields, "sort.field": params.SortField,
 		"sort.direction": params.SortDirection, "sort_by": params.SortBy,
